@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The AURA Protocol</title>
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ================================================================================
+        [1] AURA PROTOCOL STYLESHEET - V3.0
+        ================================================================================
+        DESIGN PHILOSOPHY:
+        - Bioluminescent Sanctuary: A theme inspired by advanced organic technology.
+          Calm, clean, professional, and beautiful.
+        - Clarity & Accessibility: Built mobile-first with a focus on readability and
+          intuitive user experience. High-contrast colors and clear typography.
+        - Information Architecture: Data is presented in clean, digestible cards and
+          tabbed interfaces to handle complexity without overwhelming the user.
+        ================================================================================
+        */
+
+        /* [1.1] Root Variables & Base Setup */
+        :root {
+            --color-bg-deep: #01041B;
+            --color-bg-surface: #0B1033;
+            --color-bg-card: #111844;
+            --color-border: rgba(67, 239, 255, 0.2);
+            --color-text-primary: #E0EFFF;
+            --color-text-secondary: #9cb3d8;
+            --color-highlight-primary: #43efff;
+            --color-highlight-secondary: #21b8c6;
+            --color-accent-warm: #ffae5c;
+            --color-danger: #ff5c7a;
+            --font-display: 'Exo 2', sans-serif;
+            --font-body: 'Roboto', sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--color-bg-deep);
+            color: var(--color-text-primary);
+            font-family: var(--font-body);
+            font-weight: 300;
+            font-size: 16px;
+        }
+        
+        /* [1.2] Main Application Structure & Layout */
+        .aura-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        /* Desktop layout adjustments */
+        @media (min-width: 1024px) {
+            .aura-container { padding: 2rem; }
+            .main-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        /* [1.3] UI Component: Cards */
+        .card {
+            background-color: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s ease-in-out;
+        }
+        @media (min-width: 768px) { .card { padding: 2rem; } }
+        
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .card-description {
+            color: var(--color-text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* [1.4] UI Component: Buttons */
+        .btn {
+            display: inline-block;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary {
+            background-color: var(--color-highlight-secondary);
+            color: var(--color-bg-deep);
+            border-color: var(--color-highlight-secondary);
+        }
+        .btn-primary:hover {
+            background-color: var(--color-highlight-primary);
+            border-color: var(--color-highlight-primary);
+            box-shadow: 0 0 20px var(--color-highlight-primary);
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--color-highlight-primary);
+            border-color: var(--color-highlight-primary);
+        }
+        .btn-secondary:hover {
+            background-color: rgba(67, 239, 255, 0.1);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* [1.5] Modal Styles (Disclaimer & Intake) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(1, 4, 27, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .modal-content {
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        .modal-header { text-align: center; margin-bottom: 1rem; }
+        .modal-title { font-family: var(--font-display); font-size: 2rem; color: white; }
+        .modal-body { flex-grow: 1; overflow-y: auto; padding-right: 1rem; margin-right: -1rem; }
+        .modal-footer { margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+
+        /* [1.6] Intake Form Styles */
+        .intake-step { display: none; }
+        .intake-step.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .form-group { margin-bottom: 2rem; }
+        .form-label { font-size: 1.25rem; font-weight: 500; margin-bottom: 1rem; }
+        .option-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+        @media (min-width: 640px) { .option-grid { grid-template-columns: 1fr 1fr; } }
+        .radio-option {
+            display: block;
+            background-color: var(--color-bg-card);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+        }
+        .radio-option:hover {
+            border-color: var(--color-highlight-primary);
+            transform: translateY(-2px);
+        }
+        .radio-option input { opacity: 0; position: absolute; }
+        .radio-option input:checked + .option-content {
+            background: linear-gradient(90deg, var(--color-highlight-primary) 4px, transparent 4px) 0 0;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            padding-left: 1rem;
+            border-color: var(--color-highlight-primary);
+        }
+        .option-content { color: var(--color-text-secondary); transition: all 0.2s ease; }
+        .radio-option input:checked + .option-content { color: var(--color-text-primary); }
+
+        .step-indicator { display: flex; gap: 0.5rem; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--color-border); transition: all 0.3s ease; }
+        .dot.active { background-color: var(--color-highlight-primary); transform: scale(1.2); }
+
+        /* [1.7] Report & Visualization Styles */
+        .chart-container { height: 280px; }
+        .metric {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .metric-label { font-size: 0.9rem; color: var(--color-text-secondary); }
+        .metric-value-bar {
+            width: 100%;
+            height: 20px;
+            background-color: var(--color-bg-surface);
+            border-radius: 4px;
+            border: 1px solid var(--color-border);
+            padding: 2px;
+        }
+        .metric-progress {
+            height: 100%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--color-highlight-secondary), var(--color-highlight-primary));
+            transition: width 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+        }
+        .metric-percent { font-size: 0.75rem; font-weight: bold; color: var(--color-bg-deep); }
+        .report-tabs { display: flex; border-bottom: 1px solid var(--color-border); margin-bottom: 1.5rem; }
+        .report-tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .report-tab:hover { color: var(--color-text-primary); }
+        .report-tab.active {
+            color: var(--color-highlight-primary);
+            border-bottom-color: var(--color-highlight-primary);
+        }
+        .report-content { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .report-content.active { display: block; }
+        .report-content h4 { font-family: var(--font-display); font-size: 1.25rem; color: white; margin-bottom: 0.75rem; }
+        .report-content p, .report-content li { line-height: 1.7; margin-bottom: 1rem; }
+        .report-content ul { list-style-type: '✓ '; padding-left: 1rem; }
+        .report-content strong { color: var(--color-accent-warm); font-weight: 500; }
+        
+        /* [1.8] Helper & Utility Classes */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .text-danger { color: var(--color-danger); }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================== -->
+    <!-- [2] DISCLAIMER & ETHICS MODAL (MUST BE ACKNOWLEDGED)                 -->
+    <!-- ======================================================================== -->
+    <div id="disclaimer-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">AURA Protocol - Ethics & Disclaimer</h2>
+            </div>
+            <div class="modal-body">
+                <p>Welcome. Before you begin, your acknowledgement of the following is required.</p>
+                <ul class="list-disc list-inside space-y-2 text-sm text-gray-400 my-4">
+                    <li><strong>This is a Sophisticated Simulation.</strong> The AURA Protocol is an advanced, interactive experience designed for educational and entertainment purposes. It is <strong class="text-danger">NOT</strong> a medical device.</li>
+                    <li><strong>Not a Substitute for Professional Advice.</strong> The analysis and recommendations generated are based on a simulation engine. They do not constitute medical, psychological, or diagnostic advice. Always consult a qualified healthcare professional for any health concerns.</li>
+                    <li><strong>Data is Ephemeral.</strong> This application is entirely self-contained. No data you enter is saved, stored, or transmitted anywhere. Your session is completely private and is erased when you close this page.</li>
+                </ul>
+                <p>By proceeding, you affirm that you understand and agree to these terms.</p>
+            </div>
+            <div class="modal-footer justify-center">
+                <button id="acknowledge-btn" class="btn btn-primary">Acknowledge & Begin Protocol</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================== -->
+    <!-- [3] COMPREHENSIVE INTAKE MODAL                                       -->
+    <!-- ======================================================================== -->
+    <div id="intake-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">AURA Intake Protocol</h2>
+            </div>
+            <div class="modal-body">
+                <form id="intake-form">
+                    <!-- Step 1: Cognitive Intent -->
+                    <div class="intake-step active" data-step="1">
+                        <div class="form-group">
+                            <label class="form-label">What is your primary cognitive intent for this session?</label>
+                            <div class="option-grid">
+                                <label class="radio-option"><input type="radio" name="goal" value="focus" checked><div class="option-content">Deep, Analytical Focus</div></label>
+                                <label class="radio-option"><input type="radio" name="goal" value="creative"><div class="option-content">Creative Ideation & Brainstorming</div></label>
+                                <label class="radio-option"><input type="radio" name="goal" value="calm"><div class="option-content">Relaxation & Mental Calm</div></label>
+                                <label class="radio-option"><input type="radio" name="goal" value="problem_solve"><div class="option-content">Complex Problem Solving</div></label>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Step 2: Physiological State -->
+                    <div class="intake-step" data-step="2">
+                        <div class="form-group">
+                            <label class="form-label">How many hours of sleep did you get last night?</label>
+                             <div class="option-grid"><label class="radio-option"><input type="radio" name="sleep" value="high" checked><div class="option-content">7+ hours (Rested)</div></label><label class="radio-option"><input type="radio" name="sleep" value="medium"><div class="option-content">5-7 hours (Okay)</div></label><label class="radio-option"><input type="radio" name="sleep" value="low"><div class="option-content">< 5 hours (Tired)</div></label></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Have you had caffeine in the past 4 hours?</label>
+                            <div class="option-grid"><label class="radio-option"><input type="radio" name="caffeine" value="none" checked><div class="option-content">None</div></label><label class="radio-option"><input type="radio" name="caffeine" value="low"><div class="option-content">Low (Tea, etc.)</div></label><label class="radio-option"><input type="radio" name="caffeine" value="high"><div class="option-content">High (Coffee, etc.)</div></label></div>
+                        </div>
+                    </div>
+                    <!-- Step 3: Environmental Factors -->
+                     <div class="intake-step" data-step="3">
+                        <div class="form-group">
+                            <label class="form-label">Describe your current sound environment:</label>
+                             <div class="option-grid"><label class="radio-option"><input type="radio" name="sound" value="silent" checked><div class="option-content">Silent / Quiet</div></label><label class="radio-option"><input type="radio" name="sound" value="ambient"><div class="option-content">Ambient Noise / Music</div></label><label class="radio-option"><input type="radio" name="sound" value="loud"><div class="option-content">Loud / Distracting</div></label></div>
+                        </div>
+                         <div class="form-group">
+                            <label class="form-label">Describe your current light environment:</label>
+                             <div class="option-grid"><label class="radio-option"><input type="radio" name="light" value="dim" checked><div class="option-content">Dim / Natural</div></label><label class="radio-option"><input type="radio" name="light" value="standard"><div class="option-content">Standard Indoor Light</div></label><label class="radio-option"><input type="radio" name="light" value="bright"><div class="option-content">Bright / Harsh Light</div></label></div>
+                        </div>
+                    </div>
+                    <!-- Step 4: Emotional Spectrum -->
+                    <div class="intake-step" data-step="4">
+                        <div class="form-group">
+                             <label class="form-label">Which word best describes your current emotional state?</label>
+                             <div class="option-grid"><label class="radio-option"><input type="radio" name="emotion" value="content" checked><div class="option-content">Content / Peaceful</div></label><label class="radio-option"><input type="radio" name="emotion" value="motivated"><div class="option-content">Motivated / Eager</div></label><label class="radio-option"><input type="radio" name="emotion" value="stressed"><div class="option-content">Stressed / Anxious</div></label><label class="radio-option"><input type="radio" name="emotion" value="drained"><div class="option-content">Drained / Fatigued</div></label></div>
+                        </div>
+                         <div class="form-group">
+                             <label class="form-label">How would you rate your current ability to focus?</label>
+                             <div class="option-grid"><label class="radio-option"><input type="radio" name="focus_self_assess" value="sharp" checked><div class="option-content">Sharp / Clear</div></label><label class="radio-option"><input type="radio" name="focus_self_assess" value="normal"><div class="option-content">Normal / Average</div></label><label class="radio-option"><input type="radio" name="focus_self_assess" value="scattered"><div class="option-content">Scattered / Foggy</div></label></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <div id="step-indicator" class="step-indicator"></div>
+                <div>
+                    <button id="prev-btn" class="btn btn-secondary">Previous</button>
+                    <button id="next-btn" class="btn btn-primary">Next</button>
+                    <button id="start-scan-btn" class="btn btn-primary hidden">Initiate Resonance Scan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================== -->
+    <!-- [4] MAIN APPLICATION INTERFACE                                       -->
+    <!-- ======================================================================== -->
+    <main id="app-container" class="aura-container hidden">
+        <header class="text-center my-8">
+            <h1 class="font-display text-4xl md:text-6xl font-bold text-white">AURA Protocol</h1>
+            <p class="text-lg md:text-xl text-gray-400 mt-2">Bio-Digital Resonance Analysis</p>
+        </header>
+
+        <div id="scan-view" class="text-center">
+            <h2 class="font-display text-2xl text-highlight-primary animate-pulse">ANALYZING RESONANCE...</h2>
+            <p class="text-text-secondary mt-2">Calibrating to bio-digital inputs. Please wait.</p>
+        </div>
+        
+        <div id="report-view" class="hidden">
+            <div class="main-grid">
+                <!-- Left Column: Key Visualizations -->
+                <div class="card lg:col-span-1">
+                    <h3 class="card-title">Cognitive Profile</h3>
+                    <div class="chart-container"><canvas id="profile-chart"></canvas></div>
+                </div>
+                <!-- Middle Column: Primary Debrief -->
+                <div class="card lg:col-span-2">
+                    <h3 class="card-title">Bio-Digital Debrief</h3>
+                    <div class="report-tabs" id="report-tabs-container"></div>
+                    <div id="report-content-container"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    /*
+    ================================================================================
+    [5] AURA PROTOCOL JAVASCRIPT CORE - V3.0
+    ================================================================================
+    LOGIC ARCHITECTURE:
+    1.  UI Manager: Handles all DOM interactions, modal controls, and view switching.
+    2.  Intake Protocol: Manages the multi-step form, validates progress, and
+        collects all user inputs into a structured profile object.
+    3.  AURA Simulation Engine: The core of the application. Takes the user profile
+        and runs it through a complex series of modifiers to generate a unique,
+        multi-faceted data object representing the simulated cognitive state.
+    4.  Report Generator: Dynamically constructs the final HTML report based on the
+        output from the simulation engine, ensuring every piece of text is logically
+        tied to the user's specific inputs and the resulting data.
+    5.  Charting Engine: Renders the final data into clear, aesthetically pleasing
+        visualizations using Chart.js.
+    ================================================================================
+    */
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- [5.1] UI Manager & DOM element cache ---
+        const ui = {
+            disclaimerModal: document.getElementById('disclaimer-modal'),
+            intakeModal: document.getElementById('intake-modal'),
+            appContainer: document.getElementById('app-container'),
+            scanView: document.getElementById('scan-view'),
+            reportView: document.getElementById('report-view'),
+            acknowledgeBtn: document.getElementById('acknowledge-btn'),
+            intakeForm: document.getElementById('intake-form'),
+            nextBtn: document.getElementById('next-btn'),
+            prevBtn: document.getElementById('prev-btn'),
+            startScanBtn: document.getElementById('start-scan-btn'),
+            stepIndicator: document.getElementById('step-indicator'),
+            intakeSteps: document.querySelectorAll('.intake-step'),
+            reportTabsContainer: document.getElementById('report-tabs-container'),
+            reportContentContainer: document.getElementById('report-content-container'),
+            profileChartCtx: document.getElementById('profile-chart').getContext('2d'),
+        };
+
+        let profileChart;
+        let currentStep = 1;
+        const totalSteps = ui.intakeSteps.length;
+
+        // --- [5.2] Intake Protocol Logic ---
+        const initializeIntake = () => {
+            ui.disclaimerModal.classList.add('hidden');
+            ui.intakeModal.classList.remove('hidden');
+            updateStepIndicator();
+            updateModalUI();
+        };
+
+        const updateStepIndicator = () => {
+            ui.stepIndicator.innerHTML = '';
+            for (let i = 1; i <= totalSteps; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (i === currentStep) {
+                    dot.classList.add('active');
+                }
+                ui.stepIndicator.appendChild(dot);
+            }
+        };
+
+        const updateModalUI = () => {
+            ui.intakeSteps.forEach(step => step.classList.remove('active'));
+            document.querySelector(`.intake-step[data-step="${currentStep}"]`).classList.add('active');
+            
+            ui.prevBtn.disabled = currentStep === 1;
+            ui.nextBtn.classList.toggle('hidden', currentStep === totalSteps);
+            ui.startScanBtn.classList.toggle('hidden', currentStep !== totalSteps);
+            updateStepIndicator();
+        };
+
+        const changeStep = (direction) => {
+            currentStep += direction;
+            if (currentStep > totalSteps) currentStep = totalSteps;
+            if (currentStep < 1) currentStep = 1;
+            updateModalUI();
+        };
+
+        const collectInputs = () => {
+            const formData = new FormData(ui.intakeForm);
+            const userProfile = {};
+            for (let [key, value] of formData.entries()) {
+                userProfile[key] = value;
+            }
+            return userProfile;
+        };
+
+        // --- [5.3] AURA Simulation Engine ---
+        const generateAuraAnalysis = (inputs) => {
+            console.log("AURA ENGINE: Received inputs ->", inputs);
+
+            // [A] Define base profiles for each Cognitive Intent
+            let base = {};
+            switch(inputs.goal) {
+                case 'focus':         base = { coherence: 0.8, energy: 0.7, stress: 0.3, creativity: 0.2 }; break;
+                case 'creative':      base = { coherence: 0.4, energy: 0.8, stress: 0.4, creativity: 0.9 }; break;
+                case 'calm':          base = { coherence: 0.7, energy: 0.2, stress: 0.1, creativity: 0.3 }; break;
+                case 'problem_solve': base = { coherence: 0.9, energy: 0.6, stress: 0.5, creativity: 0.6 }; break;
+            }
+
+            // [B] Apply a series of modifiers based on every other input
+            // Sleep Modifier
+            if (inputs.sleep === 'low') { base.energy -= 0.3; base.coherence -= 0.2; base.stress += 0.1; }
+            if (inputs.sleep === 'medium') { base.energy -= 0.1; base.coherence -= 0.1; }
+
+            // Caffeine Modifier
+            if (inputs.caffeine === 'high') { base.energy += 0.2; base.stress += 0.2; base.coherence -= 0.1; }
+            if (inputs.caffeine === 'low') { base.energy += 0.1; base.stress += 0.05; }
+
+            // Sound Environment Modifier
+            if (inputs.sound === 'loud') { base.stress += 0.2; base.coherence -= 0.2; }
+            if (inputs.sound === 'ambient') { base.creativity += 0.1; }
+            
+            // Light Environment Modifier
+            if (inputs.light === 'bright') { base.stress += 0.1; }
+            if (inputs.light === 'dim') { base.creativity += 0.05; base.energy -= 0.05; }
+            
+            // Emotional State Modifier
+            if (inputs.emotion === 'stressed') { base.stress += 0.3; base.coherence -= 0.2; }
+            if (inputs.emotion === 'drained') { base.energy -= 0.3; }
+            if (inputs.emotion === 'motivated') { base.energy += 0.2; }
+
+            // Self-Assessed Focus Modifier
+            if(inputs.focus_self_assess === 'scattered') { base.coherence *= 0.7; }
+            if(inputs.focus_self_assess === 'sharp') { base.coherence *= 1.2; }
+            
+            // [C] Normalize all values to be between 0 and 1
+            Object.keys(base).forEach(key => {
+                base[key] = Math.max(0, Math.min(1, base[key]));
+            });
+            
+            console.log("AURA ENGINE: Final computed data ->", base);
+            return base;
+        };
+
+        // --- [5.4] Report Generator ---
+        const generateReportHTML = (data, inputs) => {
+            const tabs = ['Summary', 'Biomarkers', 'Path Forward'];
+            let tabsHTML = '';
+            let contentHTML = '';
+
+            tabs.forEach((tab, index) => {
+                const isActive = index === 0;
+                tabsHTML += `<div class="report-tab ${isActive ? 'active' : ''}" data-tab="${tab}">${tab}</div>`;
+                
+                let tabContent = '';
+                if (tab === 'Summary') {
+                    let summaryText = '';
+                    if (data.coherence > 0.75 && data.energy > 0.6) {
+                        summaryText = "Your current bio-digital signature indicates a state of <strong>high-performance flow</strong>. Neural coherence and cognitive energy are synchronized, creating an ideal condition for tackling demanding tasks.";
+                    } else if (data.creativity > 0.7 && data.energy > 0.5) {
+                        summaryText = "The analysis points to a state of <strong>emergent creativity</strong>. Your cognitive patterns are primed for divergent thinking and novel idea generation, supported by a solid energy reserve.";
+                    } else if (data.stress > 0.7) {
+                        summaryText = "Your profile shows a signature of <strong>significant cognitive strain</strong>. High stress biomarkers are actively suppressing neural coherence, making focus difficult. It's crucial to address this overload.";
+                    } else if (data.energy < 0.3) {
+                         summaryText = "A state of <strong>low cognitive energy</strong> is indicated. Your mental resources appear depleted, suggesting a need for rest and recovery before engaging in intensive tasks.";
+                    } else {
+                        summaryText = "Your profile indicates a <strong>balanced but unfocused state</strong>. While not under significant strain, your cognitive resources are not currently aligned towards a specific high-performance state. There is potential for directed optimization.";
+                    }
+                    tabContent = `<h4>Executive Summary</h4><p>${summaryText}</p>`;
+                } else if (tab === 'Biomarkers') {
+                    tabContent = `
+                        <h4>Detailed Biomarker Analysis</h4>
+                        <p><strong>Neural Coherence (${(data.coherence*100).toFixed(0)}%):</strong> This measures the efficiency and synchronization of neural communication. Your score suggests your brain is currently operating with ${data.coherence > 0.7 ? 'very high' : data.coherence > 0.4 ? 'moderate' : 'low'} efficiency.</p>
+                        <p><strong>Cognitive Energy (${(data.energy*100).toFixed(0)}%):</strong> This reflects your available mental resources for demanding tasks. Your reported sleep of <strong>'${inputs.sleep}'</strong> is a major factor here.</p>
+                        <p><strong>Stress Resillience (${(100 - data.stress*100).toFixed(0)}%):</strong> This is the inverse of your stress biomarker. Your score is heavily influenced by your reported emotional state of <strong>'${inputs.emotion}'</strong> and caffeine intake.</p>
+                        <p><strong>Creative Potential (${(data.creativity*100).toFixed(0)}%):</strong> This indicates your capacity for divergent and innovative thinking. Your current environment (<strong>${inputs.sound}</strong> sound, <strong>${inputs.light}</strong> light) is impacting this score.</p>
+                    `;
+                } else if (tab === 'Path Forward') {
+                    let recommendations = `<h4>Personalized Recommendations</h4><ul>`;
+                    if (data.stress > 0.6) {
+                        recommendations += `<li><strong>Immediate Priority: Stress Reduction.</strong> Your high stress level is the primary barrier to performance. Consider a 5-minute session of box breathing (4s in, 4s hold, 4s out, 4s hold) to regulate your nervous system.</li>`;
+                    }
+                    if (data.energy < 0.4) {
+                        recommendations += `<li><strong>Action Item: Energy Replenishment.</strong> Your low energy, linked to your reported sleep, is critical. A short 10-20 minute walk, especially outdoors, can significantly boost alertness without further depleting resources.</li>`;
+                    }
+                    if (data.coherence < 0.5 && data.stress < 0.6) {
+                        recommendations += `<li><strong>Focus Enhancement Protocol:</strong> Your primary challenge is scattered focus. To improve coherence, eliminate distractions. Close unnecessary tabs and put your phone on silent for a 25-minute focused work block.</li>`;
+                    }
+                    if (data.creativity > 0.7) {
+                        recommendations += `<li><strong>Harnessing Creativity:</strong> Your mind is primed for creativity. Engage in a 'free-writing' or mind-mapping session for 15 minutes to capture the novel ideas currently accessible to you.</li>`;
+                    }
+                    recommendations += `</ul>`;
+                    tabContent = recommendations;
+                }
+                
+                contentHTML += `<div class="report-content ${isActive ? 'active' : ''}" id="content-${tab}">${tabContent}</div>`;
+            });
+            ui.reportTabsContainer.innerHTML = tabsHTML;
+            ui.reportContentContainer.innerHTML = contentHTML;
+        };
+
+        // --- [5.5] Charting Engine ---
+        const initializeCharts = (data) => {
+            Chart.defaults.color = 'var(--color-text-secondary)';
+            Chart.defaults.font.family = 'var(--font-body)';
+
+            profileChart = new Chart(ui.profileChartCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Coherence', 'Energy', 'Creativity', 'Resilience'],
+                    datasets: [{
+                        label: 'Cognitive Profile',
+                        data: [data.coherence, data.energy, data.creativity, (1-data.stress)],
+                        backgroundColor: 'rgba(67, 239, 255, 0.2)',
+                        borderColor: 'var(--color-highlight-primary)',
+                        pointBackgroundColor: 'var(--color-highlight-primary)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'var(--color-highlight-primary)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            pointLabels: { font: { size: 14, family: 'var(--font-display)' }, color: 'var(--color-text-primary)'},
+                            ticks: { display: false },
+                            min: 0,
+                            max: 1
+                        }
+                    }
+                }
+            });
+        };
+
+        // --- [5.6] Event Listeners & Application Flow ---
+        const startScan = () => {
+            const userProfile = collectInputs();
+            ui.intakeModal.classList.add('hidden');
+            ui.appContainer.classList.remove('hidden');
+
+            // Simulate scan time
+            setTimeout(() => {
+                const analysisData = generateAuraAnalysis(userProfile);
+                
+                ui.scanView.classList.add('hidden');
+                ui.reportView.classList.remove('hidden');
+                
+                generateReportHTML(analysisData, userProfile);
+                initializeCharts(analysisData);
+                
+                // Add event listeners for the new tabs
+                document.querySelectorAll('.report-tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        document.querySelectorAll('.report-tab').forEach(t => t.classList.remove('active'));
+                        tab.classList.add('active');
+                        document.querySelectorAll('.report-content').forEach(c => c.classList.remove('active'));
+                        document.getElementById(`content-${tab.dataset.tab}`).classList.add('active');
+                    });
+                });
+                
+            }, 2500);
+        };
+
+        ui.acknowledgeBtn.addEventListener('click', initializeIntake);
+        ui.nextBtn.addEventListener('click', () => changeStep(1));
+        ui.prevBtn.addEventListener('click', () => changeStep(-1));
+        ui.startScanBtn.addEventListener('click', startScan);
+
+    });
+    </script>
+</body>
+</html>
